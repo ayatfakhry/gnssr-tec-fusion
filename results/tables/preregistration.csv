@@ -1,0 +1,6 @@
+id,hypothesis,status,detail
+H1,The v1 setup overstated the gain,pass,"gain v1 setup 0.461, v2 calibrated -0.305"
+H2,Weighting by the stated error removes the threshold,fail,worst fused/ground ratio in B-D 2.039; v1 setup worse at 100 TECU: True
+H3,Relative GNSS-R TEC helps where the ground network is sparse,fail,"gap gain sparse3 0.061, sparse6 0.063"
+H4,The assumed layer height matters,pass,oracle better in 4 of 4 networks
+H5,The nominal error budget is good enough to help,fail,whole-domain gain 0.044

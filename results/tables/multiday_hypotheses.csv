@@ -1,0 +1,22 @@
+day,id,hypothesis,status,detail
+2024-05-11,H1*,v1 setup gain larger than the calibrated setup,pass,"gain v1 setup 0.298, v2 calibrated -0.341"
+2024-05-11,H2*,error weighting removes the threshold,fail,worst fused/ground ratio in B-D 1.633; v1 setup worse at 100 TECU: True
+2024-05-11,H3*,relative GNSS-R TEC helps a sparse network,fail,"gap gain sparse3 0.056, sparse6 0.066"
+2024-05-11,H4*,the assumed layer height matters,pass,"oracle better in 4 of 4 networks (all D-C +0.378, no_africa_mideast D-C +0.400, sparse6 D-C +0.485, sparse3 D-C +0.505)"
+2024-05-11,H5*,the nominal error budget helps,fail,whole-domain gain 0.047
+2024-10-05,H1*,v1 setup gain larger than the calibrated setup,pass,"gain v1 setup 0.191, v2 calibrated -0.164"
+2024-10-05,H2*,error weighting removes the threshold,fail,worst fused/ground ratio in B-D 1.43; v1 setup worse at 100 TECU: True
+2024-10-05,H3*,relative GNSS-R TEC helps a sparse network,pass,"gap gain sparse3 0.107, sparse6 0.125"
+2024-10-05,H4*,the assumed layer height matters,pass,"oracle better in 4 of 4 networks (all D-C +0.244, no_africa_mideast D-C +0.034, sparse6 D-C +0.072, sparse3 D-C +0.080)"
+2024-10-05,H5*,the nominal error budget helps,pass,whole-domain gain 0.088
+2024-10-10,H1*,v1 setup gain larger than the calibrated setup,pass,"gain v1 setup 0.444, v2 calibrated -0.253"
+2024-10-10,H2*,error weighting removes the threshold,fail,worst fused/ground ratio in B-D 1.412; v1 setup worse at 100 TECU: False
+2024-10-10,H3*,relative GNSS-R TEC helps a sparse network,pass,"gap gain sparse3 0.178, sparse6 0.192"
+2024-10-10,H4*,the assumed layer height matters,pass,"oracle better in 4 of 4 networks (all D-C +0.425, no_africa_mideast D-C +0.349, sparse6 D-C +0.280, sparse3 D-C +0.291)"
+2024-10-10,H5*,the nominal error budget helps,pass,whole-domain gain 0.141
+2024-10-11,H1*,v1 setup gain larger than the calibrated setup,pass,"gain v1 setup 0.307, v2 calibrated -0.276"
+2024-10-11,H2*,error weighting removes the threshold,fail,worst fused/ground ratio in B-D 1.535; v1 setup worse at 100 TECU: True
+2024-10-11,H3*,relative GNSS-R TEC helps a sparse network,pass,"gap gain sparse3 0.111, sparse6 0.131"
+2024-10-11,H4*,the assumed layer height matters,pass,"oracle better in 4 of 4 networks (all D-C +0.327, no_africa_mideast D-C +0.256, sparse6 D-C +0.371, sparse3 D-C +0.408)"
+2024-10-11,H5*,the nominal error budget helps,pass,whole-domain gain 0.078
+all four,H6,"the v2 conclusions are a property of the method, not of one day",pass,"(a) A>C on 2024-05-11, 2024-10-05, 2024-10-10, 2024-10-11 (4/4); (b) D>C for at least three networks on 2024-05-11, 2024-10-05, 2024-10-10, 2024-10-11 (4/4)"

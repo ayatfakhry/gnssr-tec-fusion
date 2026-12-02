@@ -1,0 +1,191 @@
+# Study configuration.  Everything the pipeline needs lives here; no paths or
+# numbers are hard-coded in the processing modules.
+
+study:
+  name: "GNSS-R / ground-GNSS TEC fusion over the Mediterranean and North Africa"
+  version: "2.1.0"
+
+domain:
+  lat_min: 24.0
+  lat_max: 50.0
+  lon_min: -12.0
+  lon_max: 42.0
+
+# Regional VTEC grid used by the inversion (degrees).
+grid:
+  dlat: 2.0
+  dlon: 2.0
+
+# Single-layer height for the ionospheric shell.  CODE ionosphere maps assume a
+# shell radius of 6821 km, i.e. 450 km above a 6371 km sphere; the same value is
+# used here so that mapping functions and pierce points are consistent with the
+# maps the products are scored against.
+iono_shell_height_km: 450.0
+earth_radius_km: 6371.0
+
+elevation_cutoff_deg: 15.0
+
+# The CYGNSS constellation geometry is taken from the two-line elements at
+# their own epoch, where SGP4 is accurate.  Historical elements for the 2024
+# study days are not openly available, so the geometry is a real constellation
+# realisation rather than the historical one; see the README for what this does
+# and does not affect.
+geometry_day: "2026-11-15"
+geometry_step_seconds: 10
+
+days:
+  quiet:
+    - "2024-05-05"
+    - "2024-10-05"
+  storm:
+    - "2024-05-10"
+    - "2024-05-11"
+    - "2024-10-10"
+    - "2024-10-11"
+
+# Ground stations: a station is used only when its RINEX file is present.
+stations:
+  # Iberia
+  - ALME
+  - ALAC
+  - CREU
+  - HUEL
+  - VILL
+  - MADR
+  # France and Italy
+  - MARS
+  - TLSE
+  - GRAS
+  - AJAC
+  - MATE
+  - NOT1
+  - LAMP
+  - GENO
+  - BOLG
+  # Balkans and Greece
+  - AUT1
+  - SOFI
+  - ORID
+  - BUCU
+  # eastern Mediterranean
+  - ISTA
+  - MERS
+  - NICO
+  - BSHM
+  # North Africa
+  - RABT
+
+# Ground data archive (BKG open IGS/EUREF mirror).
+archives:
+  igs_obs: "https://igs.bkg.bund.de/root_ftp/IGS/obs/{yyyy}/{doy}"
+  euref_obs: "https://igs.bkg.bund.de/root_ftp/EUREF/obs/{yyyy}/{doy}"
+  code_gim: "https://zhw-b.s3.cloud.switch.ch/aiub/CODE/{yyyy}/COD0OPSFIN_{yyyy}{doy}0000_01D_01H_GIM.INX.gz"
+  code_osb: "https://zhw-b.s3.cloud.switch.ch/aiub/CODE/{yyyy}/COD0OPSFIN_{yyyy}{doy}0000_01D_01D_OSB.BIA.gz"
+  celestrak_tle: "https://celestrak.org/NORAD/elements/gp.php?CATNR={norad}&FORMAT=tle"
+  kp_ap: "https://www-app3.gfz-potsdam.de/kp_index/Kp_ap_since_1932.txt"
+
+# CYGNSS constellation.  NORAD catalogue numbers of the eight observatories.
+# NORAD catalogue numbers of the observatories that still carry elements
+# (41889 / FM06 returns no GP data at the time of writing).
+cygnss_norad: [41884, 41885, 41886, 41887, 41888, 41890, 41891]
+
+# GNSS-R instrument model (CYGNSS DDMI).  Delay sampling of the standard
+# Level 1 compressed DDM: 17 delay bins at 0.25 C/A chip spacing, specular
+# point near centre bin 9 (UM 148-0397-01, Table 1).
+ddm:
+  n_delay_bins: 17
+  delay_bin_chips: 0.25
+  centre_delay_bin: 9
+  n_doppler_bins: 11
+  doppler_bin_hz: 500.0
+  coherent_integration_ms: 1.0
+  incoherent_seconds: 1.0
+  snr_db_range: [4.0, 14.0]
+  n_looks: 1000
+
+# Error budget of a delay-based GNSS-R slant TEC observation (src/gnssr_tec/budget.py).
+# The track terms are ASSUMPTIONS that span a plausible range; they are not measured
+# here. The white term is measured with the waveform simulator.
+# Error budget of one delay-based GNSS-R observation (src/gnssr_tec/budget.py).
+# `sourced` uses published values for the orbit and surface-height terms; see
+# docs/budget_sources.md for the citation behind every number and for the two
+# terms that could not be sourced. The `assumed_*` scenarios keep the v2.0.0
+# values so the old budget can still be reproduced.
+budget:
+  scenarios:
+    sourced:
+      snr_db: 8.0
+      seconds_per_obs: 10
+      orbit_radial_m: 0.028      # CYGNSS POD, 2.8 cm 1-sigma radial (NAVIGATION 70(1) navi.565)
+      surface_height_m: 0.067    # MSS 5.7 cm, tide 1.7 cm, waves 3.0 cm in quadrature
+      roughness_log_sigma: 0.3   # measured in the delay-Doppler validation, see budget_measured below
+    assumed_optimistic:
+      snr_db: 14.0
+      seconds_per_obs: 10
+      orbit_radial_m: 0.1
+      surface_height_m: 0.1
+      roughness_log_sigma: 0.1
+    assumed_nominal:
+      snr_db: 8.0
+      seconds_per_obs: 10
+      orbit_radial_m: 0.3
+      surface_height_m: 0.3
+      roughness_log_sigma: 0.3
+    assumed_pessimistic:
+      snr_db: 4.0
+      seconds_per_obs: 1
+      orbit_radial_m: 1.0
+      surface_height_m: 1.0
+      roughness_log_sigma: 0.5
+  # Measured on the real CYGNSS L1 maps (scripts/19_validate_ddm.py and
+  # scripts/24_validate_scatter_by_snr.py, the delay-Doppler validation). The white term is the median
+  # standard deviation of the lsfit delay along a track after removing a
+  # quadratic over 60 s windows, in TECU: 140 at 2 dB falling to 105 at 12 dB,
+  # against the simulator's 18 and 10. The delay spread fitted to the mean
+  # normalised waveform is 130 to 140 m above 12 dB, twice the 70 m the
+  # simulator and the scenarios above assume; below 12 dB the mean waveform is
+  # too flat for a spread to be identified.
+  budget_measured:
+    white_tecu_2db: 140.0
+    white_tecu_12db: 105.0
+    delay_spread_m: 135.0
+    simulator_white_tecu_2db: 18.0
+    simulator_white_tecu_12db: 10.0
+    simulator_delay_spread_m: 70.0
+    ratio_measured_over_simulated: 8.8
+    n_granules_scatter: 14
+    n_granules_shape: 14
+
+# Inversion
+inversion:
+  laplacian_weight: 1.0
+  time_smooth_weight: 1.0
+  min_obs_per_hour: 40
+  elevation_weight_power: 2.0
+
+# Fusion experiment (scripts/04_fusion.py, src/gnssr_tec/fusion.py).
+fusion:
+  white_sweep_tecu: [1.0, 3.0, 10.0, 30.0, 60.0, 100.0]
+  track_sweep_tecu: [0.0, 10.0, 30.0, 100.0]
+  n_realisations: 20
+  coverage_radius_km: 400.0
+  # Networks are fixed here, before any v2 result exists, and chosen by geography,
+  # not by position in an alphabetical list (as v1 did).
+  networks:
+    all: []
+    no_africa_mideast: [ALME, ALAC, CREU, HUEL, VILL, MADR, MARS, TLSE, GRAS, AJAC, MATE, NOT1, LAMP, GENO, BOLG, AUT1, SOFI, ORID, BUCU]
+    sparse6: [MADR, GRAS, MATE, SOFI, NICO, RABT]
+    sparse3: [MADR, MATE, NICO]
+
+# Three-dimensional truth for the fusion experiment (src/gnssr_tec/truth3d.py).
+# The vertical profile is a Chapman layer plus a plasmasphere, scaled at every
+# point so that its vertical integral equals the CODE VTEC there. The inversion
+# still assumes a thin shell, so the truth and the model now differ.
+truth3d:
+  hmf2_km: 320.0
+  hmf2_storm_km: 380.0
+  scale_height_km: 60.0
+  plasmasphere_fraction: 0.10
+  plasmasphere_scale_km: 2500.0
+  # what the inversion assumes about the share of the column below the LEO receiver
+  assumed_hmf2_km: 350.0

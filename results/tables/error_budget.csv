@@ -1,0 +1,5 @@
+scenario,snr_db,seconds_per_obs,white_tecu,track_shape_tecu,track_geometry_tecu,track_total_tecu
+sourced,8.0,10,3.94,4.68,0.65,4.72
+assumed_optimistic,14.0,10,3.31,0.99,1.05,1.45
+assumed_nominal,8.0,10,3.94,4.68,3.16,5.65
+assumed_pessimistic,4.0,1,16.77,10.64,10.55,14.98
